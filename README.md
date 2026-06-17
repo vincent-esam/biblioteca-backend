@@ -1,118 +1,116 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Biblioteca ESAM API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend NestJS + Prisma para la demo de Biblioteca ESAM.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Variables de entorno
 
-## Description
+Usa `.env.example` como base.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- `DATABASE_URL`: conexion MySQL usada por Prisma y por las consultas raw del backend.
+- `LEGACY_DATABASE_NAME`: nombre de la base donde viven las tablas legacy (`libros`, `usuarios`, `autores`, `categorias`, etc.).
+- `FRONTEND_URL`: origen permitido por CORS. Acepta varios valores separados por coma.
+- `JWT_SECRET`: secreto para firmar tokens.
+- `JWT_EXPIRES_IN`: tiempo de vida del token.
+- `PORT`: puerto interno del servicio. En Railway puedes dejar `3001`; la plataforma inyecta `PORT` para el contenedor.
 
-## Project setup
+## Desarrollo local
 
 ```bash
-$ npm install
+npm install
+npm run prisma:generate
+npm run db:push
+npm run start:dev
 ```
 
-## Compile and run the project
+Healthcheck local:
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```text
+http://localhost:3001/api/health
 ```
 
 ## Docker
 
-Build the backend image by itself:
+Construir la imagen:
 
 ```bash
 docker build -t biblioteca-esam-api .
 ```
 
-Run the backend container by itself:
+Ejecutar la imagen:
 
 ```bash
 docker run --rm -p 3001:3001 --env-file .env biblioteca-esam-api
 ```
 
-Important environment values for container use:
+## Demo en Railway
 
-- `DATABASE_URL`: MySQL connection string reachable from the container.
-- `FRONTEND_URL`: public frontend origin allowed by CORS, for example `http://localhost:3000`.
-- `PORT`: internal backend port, defaults to `3001`.
+### 1. Crear servicios
 
-## Run tests
+En el mismo proyecto de Railway:
 
-```bash
-# unit tests
-$ npm run test
+1. Crea un servicio desde este repo `biblioteca-esam-api`.
+2. Agrega un servicio MySQL.
 
-# e2e tests
-$ npm run test:e2e
+Este backend sigue dependiendo de tablas legacy para catalogo, autores, categorias, usuarios y auth. La parte Prisma convive con eso sin problema porque usa tablas nuevas como `users`, `materials`, `reader_highlights`, etc., mientras la capa legacy consulta tablas como `usuarios`, `libros`, `autores` y `categorias`.
 
-# test coverage
-$ npm run test:cov
+### 2. Variables del backend
+
+En el servicio del backend configura, como minimo:
+
+```env
+DATABASE_URL=${{MySQL.MYSQL_URL}}
+LEGACY_DATABASE_NAME=${{MySQL.MYSQLDATABASE}}
+FRONTEND_URL=https://tu-frontend.vercel.app
+JWT_SECRET=pon-aqui-un-secreto-largo
+JWT_EXPIRES_IN=7d
+PORT=3001
 ```
 
-## Deployment
+Reemplaza `MySQL` por el nombre real de tu servicio MySQL en Railway si es distinto.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Si quieres permitir tambien un dominio preview de Vercel, puedes usar varios origenes:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```env
+FRONTEND_URL=https://tu-frontend.vercel.app,https://tu-preview.vercel.app
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 3. Base de datos para la demo
 
-## Resources
+La forma mas simple para esta demo es usar una sola base MySQL en Railway:
 
-Check out a few resources that may come in handy when working with NestJS:
+1. Importa el dump legacy dentro de la base `MYSQLDATABASE` del servicio MySQL.
+2. Deja `LEGACY_DATABASE_NAME` apuntando a esa misma base.
+3. Luego ejecuta una sola vez:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+npm run db:push
+```
 
-## Support
+`db:push` agregara las tablas Prisma a la misma base sin cambiar los nombres de las tablas legacy que ya usa el proyecto.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### 4. Archivos PDF y portadas
 
-## Stay in touch
+El backend guarda uploads en `./storage` y los expone por `/storage`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Para que sobrevivan reinicios y redeploys en Railway, adjunta un Volume al servicio backend con mount path:
 
-## License
+```text
+/app/storage
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Eso calza con `process.cwd()/storage` dentro del contenedor actual.
+
+Ojo con los materiales viejos: hoy la base legacy mezcla rutas como `storage/materials/...` con otras como `uploads/portadas/...`. Las primeras pueden vivir bien en el backend nuevo; las segundas necesitan que migres esos archivos a un host publico o que normalices esas rutas antes de la demo.
+
+### 5. Networking y healthcheck
+
+- Genera un dominio publico para el backend en Railway.
+- Usa `/api/health` como healthcheck.
+
+Este repo ya incluye `railway.json` para dejar ese healthcheck fijo al desplegar.
+
+## Notas utiles para la demo
+
+- Railway no persiste el filesystem del servicio entre despliegues a menos que adjuntes un Volume.
+- El catalogo principal actual sale de la capa legacy, no de Prisma.
+- Si cambias variables en Railway, aplica el cambio desplegando la nueva revision.
