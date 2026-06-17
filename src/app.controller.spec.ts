@@ -14,9 +14,19 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('health', () => {
+    it('returns the root health payload', () => {
+      expect(appController.getRootHealth()).toMatchObject({
+        name: 'biblioteca-esam-api',
+        status: 'ok',
+      });
+    });
+
+    it('returns the explicit health payload', () => {
+      expect(appController.getHealth()).toMatchObject({
+        name: 'biblioteca-esam-api',
+        status: 'ok',
+      });
     });
   });
 });
